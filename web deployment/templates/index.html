@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predictive Maintenance — Failure Risk Predictor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <h1>⚙️ Predictive Maintenance</h1>
+    <p class="subtitle">Enter the machine's current readings to predict failure risk — with a plain-language explanation of why.</p>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ FORM ============ -->
+    <section class="card form-card">
+      <h2>Machine Readings</h2>
+      <form id="predict-form">
+
+        <div class="field">
+          <label for="Type">
+            Product Quality Type
+            <span class="info" tabindex="0" data-tip="L = Low quality variant, M = Medium quality variant, H = High quality variant. This is the product grade stamped on the part, not a sensor reading.">?</span>
+          </label>
+          <select id="Type" name="Type" required>
+            {% for code, desc in type_guide.items() %}
+            <option value="{{ code }}" {% if code == 'M' %}selected{% endif %}>{{ code }} — {{ desc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {% for key, g in field_guide.items() %}
+        <div class="field">
+          <label for="{{ key }}">
+            {{ g.label }} <span class="unit">({{ g.unit }})</span>
+            <span class="info" tabindex="0" data-tip="{{ g.help }} Typical range: {{ g.min }}–{{ g.max }} {{ g.unit }} (avg {{ g.mean }}).">?</span>
+          </label>
+          <input
+            type="number"
+            id="{{ key }}"
+            name="{{ key }}"
+            step="{{ g.step }}"
+            min="{{ g.min }}"
+            max="{{ g.max }}"
+            value="{{ g.mean }}"
+            required>
+          <div class="range-hint">Typical: {{ g.min }} – {{ g.max }} {{ g.unit }} (avg {{ g.mean }})</div>
+        </div>
+        {% endfor %}
+
+        <input type="hidden" id="UDI" name="UDI" value="{{ default_udi }}">
+
+        <button type="submit" id="submit-btn">Predict Failure Risk</button>
+      </form>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="card result-card" id="result-card">
+      <h2>Prediction &amp; Explanation</h2>
+      <div id="result-placeholder" class="placeholder">
+        Fill in the form and click <strong>Predict Failure Risk</strong> to see the result here.
+      </div>
+
+      <div id="result-content" class="hidden">
+        <div id="result-badge" class="badge"></div>
+        <div class="risk-score-wrap">
+          <div class="risk-score-label">Predicted risk score</div>
+          <div class="risk-bar-track">
+            <div id="risk-bar-fill" class="risk-bar-fill"></div>
+          </div>
+          <div id="risk-score-value" class="risk-score-value"></div>
+        </div>
+
+        <p id="result-summary" class="summary"></p>
+
+        <h3>What drove this prediction</h3>
+        <div id="factors-list" class="factors-list"></div>
+
+        <p class="disclaimer">
+          Explanation method: SHAP (SHapley Additive exPlanations),
+          computed with <code>shap.TreeExplainer</code> against this
+          decision tree, in units of predicted failure probability.
+        </p>
+      </div>
+
+      <div id="result-error" class="error hidden"></div>
+    </section>
+
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

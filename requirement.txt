@@ -1,0 +1,9 @@
+python
+flask
+numpy
+pandas 
+matplotlib
+seaborn
+juyter lab
+
+
