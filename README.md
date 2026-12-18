@@ -13,6 +13,9 @@ A machine learning model is developed using historical machine data to identify 
 
 The model uses operational parameters such as temperature, rotational speed, torque, and tool wear to make predictions.
 
+# Live demo
+link to try demo -  https://predictive-maintenance-yvm1.onrender.com
+
 # Key Features
 - Predictive analysis of industrial machine failures.
 - Data preprocessing and exploratory data analysis.
